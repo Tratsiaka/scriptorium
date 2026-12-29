@@ -11,12 +11,16 @@
 <body>
 <canvas id="sky" aria-label="Карта галактики"></canvas>
 <div id="labels"></div>
-<header id="date"><button id="year" title="Ввести год"></button><p id="era"></p></header>
+<div id="ring"></div>
+<header id="date"><div class="yr"><button id="year" title="Ввести год"></button></div><p id="era"></p><p id="where"></p><button id="swap" data-act="swap" title="Вернуться к прошлому году (C)"></button></header>
 <nav id="tabs" aria-label="Кодекс"></nav>
-<aside id="codex" class="sheet left" aria-label="Кодекс"><button class="x" data-close="codex" aria-label="Закрыть"></button><div class="scroll"></div></aside>
-<aside id="dossier" class="sheet right" aria-label="Досье"><button class="x" data-close="dossier" aria-label="Закрыть"></button><div class="scroll"></div><div id="tourbar"></div></aside>
+<aside id="codex" class="sheet left" aria-label="Кодекс"><div class="grip"></div><button class="x" data-close="codex" aria-label="Закрыть"></button><div class="scroll"></div></aside>
+<aside id="dossier" class="sheet right" aria-label="Досье"><div class="grip"></div><div id="away"></div><button class="x" data-close="dossier" aria-label="Закрыть"></button><div class="scroll"></div><div id="tourbar"></div></aside>
 <div id="tools"></div>
-<footer id="time"><div id="ctrl"></div><div id="ruler"></div></footer>
+<canvas id="mini" title="Где вы. Щёлкните, чтобы перелететь"></canvas>
+<div id="tip"></div>
+<div id="cap"></div>
+<footer id="time"><div id="ctrl"></div><div id="ruler"></div><div id="zoomer"></div></footer>
 <div id="find" role="dialog" aria-label="Поиск"><div class="box"><input type="search" placeholder="Мир, имя, война, событие" autocomplete="off" spellcheck="false"><ul></ul></div></div>
 <div id="title"><div class="in"><p class="k">атлас галактики Warhammer 40,000</p><h1>Звёздный скрипторий</h1><p class="d">Шестьдесят пять миллионов лет истории на одном столе. От Войны в небесах до сегодняшнего дня.</p><button id="open" disabled>Зажигаем свечи…</button><p class="s">Неофициальный путеводитель поклонника. Warhammer 40,000 принадлежит Games Workshop.</p></div></div>
 <script type="module" src="/src/main.js"></script>

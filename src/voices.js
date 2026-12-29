@@ -18,5 +18,5 @@ export const LINES = {
   'lion-returns': 'Из леса, которого больше нет, вышел старый рыцарь.',
   arma4: 'Армагеддон снова в огне. Эту страницу я дописать ещё не успел.',
 };
-export const SPOKEN = ['intro', 'iron-war', 'crusade', 'isstvan5', 'horus-duel', 'golden-throne', 'war-in-heaven', 'slaanesh', 'ullanor-triumph', 'vandire-falls', 'arma2'];
+export const SPOKEN = ['intro', 'iron-war', 'crusade', 'isstvan5', 'horus-duel', 'golden-throne', 'war-in-heaven', 'slaanesh', 'ullanor-triumph', 'vandire-falls', 'arma2', 'behemoth', 'cadia-falls', 'great-rift', 'guilliman-wakes'];
 export const VOICES = Object.fromEntries(SPOKEN.map((k) => [k, LINES[k]]));

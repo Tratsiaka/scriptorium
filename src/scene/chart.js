@@ -23,7 +23,9 @@ export function makeChart(renderer) {
     for(int i=0;i<uN;i++){ vec4 a=uA[i]; vec2 d=p-a.xy; float v=a.w*(1.-dot(d,d)/(a.z*a.z)+nn); if(v>b){b=v;bi=i;fid=uC[i].w;} }
     for(int i=0;i<uN;i++){ if(uC[i].w==fid) continue; vec4 a=uA[i]; vec2 d=p-a.xy; float v=a.w*(1.-dot(d,d)/(a.z*a.z)+nn); s=max(s,v); }
     vec3 c=bi<0?vec3(0.):uC[bi].rgb; float edge=min(b*.9,b-s); gl_FragColor=vec4(c,smoothstep(0.,.16,b)); o1=vec4(edge,b,fract(fid*.6180339),1.); }`, terr, uB);
-  tp.m.glslVersion = null;
+  const N = 256, idRT = new THREE.WebGLRenderTarget(N, N, { depthBuffer: false, minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter }), idBuf = new Uint8Array(N * N * 4); let idYear = null;
+  const ip = pass(tp.m.fragmentShader.replace('layout(location=1) out vec4 o1;', '').replace(/gl_FragColor=vec4\(c,.*$/s, 'gl_FragColor=vec4(mod(fid+1.,256.)/255.,floor((fid+1.)/256.)/255.,b>.06?1.:0.,1.); }'), idRT, uB);
+  function ownerAt(x, y) { if (idYear !== last) { ip.run(); renderer.readRenderTargetPixels(idRT, 0, 0, N, N, idBuf); idYear = last; } const i = Math.floor((x / 120 + .5) * N), j = Math.floor((y / 120 + .5) * N); if (i < 0 || j < 0 || i >= N || j >= N || Math.hypot(x, y) > 50) return null; const k = (j * N + i) * 4; return idBuf[k + 2] ? ids[idBuf[k] + idBuf[k + 1] * 256 - 1] : null; }
   const col = {}; const factionColor = (id) => (col[id] ||= new THREE.Color(F[id].color)); const ids = Object.keys(F);
   let last = null;
   function setYear(y) {
@@ -81,6 +83,9 @@ export function makeChart(renderer) {
       col+=vec3(1.,.80,.45)*ast*(exp(-tr*.11)*mix(.10,.27,smoothstep(8.,50.,uDist))*rays+exp(-tr*tr*.8)*mix(.25,.8,smoothstep(5.,40.,uDist))+pulse*pulse*.014*smoothstep(48.,8.,tr)); col*=1.-north*uWarp*.40; col=mix(col,vec3(dot(col,vec3(.33)))*vec3(.82,.90,1.08),north*.30*uWarp*(1.-body));
       col*=.55+.45*rim; gl_FragColor=vec4(col,smoothstep(50.6,50.2,r)); }` });
   const mesh = new THREE.Mesh(new THREE.PlaneGeometry(120, 120), mat); mesh.rotation.x = -Math.PI / 2; mesh.renderOrder = 1;
-  return { mesh, U, setYear, base };
+  // Шторм или Разлом в точке: id шторма, «rift» или null
+  function stormAt(x, y) { if (U.uRift.value > .2) { const p = rift.pts; for (let i = 0; i < p.length - 1; i++) { const [ax, ay, aw] = p[i], [bx, by, bw] = p[i + 1], t = Math.max(0, Math.min(1, ((x - ax) * (bx - ax) + (y - ay) * (by - ay)) / ((bx - ax) ** 2 + (by - ay) ** 2))); if (Math.hypot(x - ax - (bx - ax) * t, y - ay - (by - ay) * t) < (aw + (bw - aw) * t) * .95) { const e = storms[0]; return Math.hypot(x - e[1], y - e[2]) < 4 ? 'eye' : 'rift'; } } } let big = null; for (let i = 0; i < storms.length; i++) { const s = storms[i]; if (U.uStorm.value[i].w < .3) continue; const l = Math.hypot(x - s[1], y - s[2]) / s[3]; if (l < .92) { if (s[3] > 12) big = s[0]; else return s[0]; } } return big; }
+  const stormsNow = () => [...storms.filter((_, i) => U.uStorm.value[i].w > .3).map((s) => s[0]), ...(U.uRift.value > .2 ? ['rift'] : [])];
+  return { mesh, U, setYear, base, ownerAt, stormAt, stormsNow };
 }
 export const riftNorth = (x, y) => { const p = rift.pts; let ry = p[0][1]; for (let i = 0; i < p.length - 1; i++) if (x >= p[i][0] && x < p[i + 1][0]) ry = p[i][1] + (p[i + 1][1] - p[i][1]) * (x - p[i][0]) / (p[i + 1][0] - p[i][0]); if (x > p[p.length - 1][0]) ry = p[p.length - 1][1]; return y > ry; };
